@@ -21,14 +21,22 @@ ScrDeck starts scrcpy and works alongside it. scrcpy does the mirroring, control
 
 scrcpy is Copyright (C) 2018 Genymobile and Copyright (C) 2018-2026 Romain Vimont, under the [Apache License 2.0](https://github.com/Genymobile/scrcpy/blob/master/LICENSE).
 
-## What you need
+## Install
 
-- An Android phone with [USB debugging](https://developer.android.com/studio/debug/dev-options) turned on
-- scrcpy: `brew install scrcpy` on a Mac, or see [scrcpy's install guides](https://github.com/Genymobile/scrcpy#get-the-app)
-- adb. If you have Android Studio you already have it, and ScrDeck uses that copy. If not, on a Mac run `brew install --cask android-platform-tools`.
-- A JDK, version 17 or newer, to build it
+On a Mac with Apple silicon:
+
+1. Install scrcpy: `brew install scrcpy`
+2. Download the `.dmg` from the [latest release](https://github.com/rbichage/srcDeck/releases/latest), open it, and drag ScrDeck into Applications.
+3. Open ScrDeck. Apple hasn't notarized it, so macOS blocks it the first time. To allow it, open System Settings, then Privacy & Security, and click Open Anyway.
+4. Turn on [USB debugging](https://developer.android.com/studio/debug/dev-options) on your phone and plug it in.
+
+ScrDeck also needs adb. If you have Android Studio you already have it, and ScrDeck uses that copy. If not, run `brew install --cask android-platform-tools`.
+
+On other systems, install scrcpy with [its own guide](https://github.com/Genymobile/scrcpy#get-the-app) and build ScrDeck yourself.
 
 ## Build and run
+
+You need a JDK, version 17 or newer.
 
 | Task | Command |
 | --- | --- |
@@ -37,7 +45,7 @@ scrcpy is Copyright (C) 2018 Genymobile and Copyright (C) 2018-2026 Romain Vimon
 | Run the jar | `java -jar build/libs/scrdeck.jar` |
 | Run the tests | `./gradlew test` |
 
-On a Mac, drag `build/app/ScrDeck.app` into Applications.
+To publish a release, set `version` in `build.gradle.kts`, then push a matching tag such as `v1.2.0`. GitHub builds the Mac app and attaches it.
 
 ## Where it works
 

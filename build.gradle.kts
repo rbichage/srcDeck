@@ -4,7 +4,7 @@ plugins {
     kotlin("jvm") version "2.5.0"
 }
 
-version = "0.1.0"
+version = "1.0.0"
 
 repositories { mavenCentral() }
 
@@ -45,7 +45,7 @@ tasks.register<Exec>("packageApp") {
     val os = System.getProperty("os.name").lowercase()
     val icon = file("packaging/ScrDeck." + if (os.startsWith("mac")) "icns" else if (os.startsWith("windows")) "ico" else "png")
     commandLine(
-        jpackage, "--type", "app-image", "--name", "ScrDeck", "--app-version", "1.0.0",
+        jpackage, "--type", "app-image", "--name", "ScrDeck", "--app-version", version.toString(),
         "--input", input.path, "--main-jar", "scrdeck.jar", "--dest", output.path,
         "--icon", icon.path, "--vendor", "ScrDeck",
         "--add-modules", "java.desktop,java.prefs,java.logging,jdk.unsupported",
