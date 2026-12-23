@@ -92,7 +92,10 @@ class Deck(private val prefs: Preferences) {
         if (mirror != null) return
         val phone = target ?: return
         attempt {
-            mirror = launch("mirror", settings.mirrorArguments(phone), ::mirrorEnded)
+            val drops = DropReader()
+            mirror = launch("mirror", settings.mirrorArguments(phone), ::mirrorEnded) { line ->
+                drops.read(line)?.let { SwingUtilities.invokeLater { onMessage(it) } }
+            }
             mirrored = phone
             lastError = null
             onChange()
@@ -161,7 +164,7 @@ class Deck(private val prefs: Preferences) {
                 "--serial=${phone.serial}", "--no-playback", "--no-window", "--no-control", "--no-audio",
                 "--video-bit-rate=${settings.bitrate.mbit}M", "--record=${file.path}",
             )
-            recorder = launch("record", arguments) { exitCode -> recordingEnded(file, exitCode) }
+            recorder = launch("record", arguments, { exitCode -> recordingEnded(file, exitCode) })
             recording = true
             report("Recording")
         }
@@ -190,15 +193,19 @@ class Deck(private val prefs: Preferences) {
         return lines.lastOrNull { "ERROR" in it } ?: lines.lastOrNull() ?: "scrcpy stopped unexpectedly."
     }
 
-    private fun launch(log: String, arguments: List<String>, onExit: (Int) -> Unit): Process {
+    private fun launch(log: String, arguments: List<String>, onExit: (Int) -> Unit, onLine: (String) -> Unit = {}): Process {
         val scrcpy = scrcpy ?: throw DeckException("scrcpy isn't installed.")
+        val output = Output.open()
         val process = ProcessBuilder(listOf(scrcpy.path) + arguments)
-            .redirectErrorStream(true)
-            .redirectOutput(logFile(log))
+            .apply(output::attachTo)
             .apply { adb?.let { environment()["ADB"] = it.path } }
             .start()
         process.outputStream.close()
-        process.onExit().thenAccept { SwingUtilities.invokeLater { onExit(it.exitValue()) } }
+        output.read(process, logFile(log), onLine)
+        process.onExit().thenAccept {
+            output.finish()
+            SwingUtilities.invokeLater { onExit(it.exitValue()) }
+        }
         return process
     }
 
@@ -242,7 +249,7 @@ class Deck(private val prefs: Preferences) {
     }
 }
 
-class Message(val text: String, val file: File?, val isError: Boolean)
+class Message(val text: String, val file: File? = null, val isError: Boolean = false, val isOngoing: Boolean = false)
 
 enum class AndroidKey(val code: Int) { POWER(26), VOLUME_UP(24), VOLUME_DOWN(25), BACK(4), HOME(3), RECENTS(187) }
 

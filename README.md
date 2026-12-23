@@ -9,6 +9,8 @@ A toolbar for [scrcpy](https://github.com/Genymobile/scrcpy), the Android screen
 - **Screenshot:** full resolution, straight from the phone. Preview it, then copy or save it, or set it to do either right away.
 - **Record:** start and stop without interrupting the mirror.
 - **Phone buttons:** power, volume, back, home and recents.
+- **Drag and drop:** drop an APK on the phone window to install it. Any other file is copied to the phone's Download folder.
+- **Copy and paste:** what you copy on the phone can be pasted on the computer. To paste the other way, press Ctrl+V in the phone window, or Cmd+V on a Mac.
 - **Settings:** save folder, resolution, bitrate, audio, always on top, and phone screen off.
 
 The start window lists your phones, with the settings under them. It follows your system's light or dark mode.
@@ -17,7 +19,7 @@ The start window lists your phones, with the settings under them. It follows you
 
 ## Built on scrcpy
 
-ScrDeck starts scrcpy and works alongside it. scrcpy does the mirroring, control and recording. ScrDeck is not a fork: it contains no scrcpy code and doesn't ship scrcpy, so you install that separately. This project isn't affiliated with scrcpy or Genymobile.
+ScrDeck starts scrcpy and works alongside it. scrcpy does the mirroring, control, recording, drag and drop, and copy and paste. ScrDeck is not a fork: it contains no scrcpy code and doesn't ship scrcpy, so you install that separately. This project isn't affiliated with scrcpy or Genymobile.
 
 scrcpy is Copyright (C) 2018 Genymobile and Copyright (C) 2018-2026 Romain Vimont, under the [Apache License 2.0](https://github.com/Genymobile/scrcpy/blob/master/LICENSE).
 
@@ -67,4 +69,5 @@ Kotlin and Swing, with [FlatLaf](https://github.com/JFormDesigner/FlatLaf) for t
 | `Home.kt` | The start window: phones and settings |
 | `Preview.kt` | The screenshot preview |
 | `Theme.kt`, `Controls.kt`, `Icons.kt` | Light and dark colours, and the drawn controls |
+| `Output.kt` | Reads what scrcpy prints, for messages about dropped files |
 | `Tools.kt` | Finds and runs scrcpy and adb |

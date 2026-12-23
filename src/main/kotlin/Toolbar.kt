@@ -232,7 +232,11 @@ private class Toast : JWindow() {
         pack()
         placeBeside(toolbar)
         isVisible = true
-        timer.initialDelay = if (message.isError || message.file != null) 7000 else 2500
+        timer.initialDelay = when {
+            message.isOngoing -> 120_000 // the next message replaces it
+            message.isError || message.file != null -> 7000
+            else -> 2500
+        }
         timer.restart()
     }
 

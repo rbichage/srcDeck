@@ -48,4 +48,33 @@ class ScrDeckTest {
         assertEquals("hello", String(Tools.run(sh, "-c", "printf hello")))
         assertEquals("nope", assertFailsWith<DeckException> { Tools.run(sh, "-c", "echo nope >&2; exit 3") }.message)
     }
+
+    @Test fun describesDroppedFiles() {
+        val drops = DropReader()
+        fun text(line: String) = drops.read(line)?.text
+        assertEquals("Installing my app.apk", text("INFO: Installing /Users/me/my app.apk..."))
+        assertEquals("Installed my app.apk", text("INFO: /Users/me/my app.apk successfully installed"))
+        assertEquals("Copying a.pdf to the phone", text("INFO: Pushing C:\\Users\\me\\a.pdf..."))
+        assertEquals("Copied a.pdf to the phone's Download folder", text("INFO: /tmp/a.pdf successfully pushed to /sdcard/Download/"))
+        assertEquals("Couldn't copy a.pdf to the phone", text("ERROR: Failed to push /tmp/a.pdf to /sdcard/Download/"))
+        assertNull(text("adb: failed to install /tmp/b.apk: Failure [INSTALL_FAILED_VERSION_DOWNGRADE: Downgrade detected]"))
+        assertEquals("Couldn't install b.apk (INSTALL_FAILED_VERSION_DOWNGRADE)", text("ERROR: Failed to install /tmp/b.apk"))
+        assertNull(text("INFO: Request to push /tmp/a.pdf"))
+    }
+
+    @Test fun readsOutputWhileTheProgramRuns() {
+        if (isWindows) return
+        val log = File.createTempFile("scrdeck", ".log")
+        val lines = java.util.concurrent.LinkedBlockingQueue<String>()
+        val output = Output.open()
+        val process = ProcessBuilder("/bin/sh", "-c", "test -t 1 && echo terminal; read wait; echo last").apply(output::attachTo).start()
+        output.read(process, log) { lines.add(it) }
+        assertEquals("terminal", lines.poll(5, java.util.concurrent.TimeUnit.SECONDS))
+        process.outputStream.close()
+        process.waitFor()
+        output.finish()
+        assertEquals("last", lines.poll())
+        assertEquals("terminal\nlast", log.readText().trim())
+        log.delete()
+    }
 }
