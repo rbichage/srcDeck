@@ -25,16 +25,27 @@ scrcpy is Copyright (C) 2018 Genymobile and Copyright (C) 2018-2026 Romain Vimon
 
 ## Install
 
-On a Mac with Apple silicon:
+Get the file for your system from the [latest release](https://github.com/rbichage/srcDeck/releases/latest). The zip and tar files there are only the source code.
+
+**Mac with Apple silicon**
 
 1. Install scrcpy: `brew install scrcpy`
-2. Download the `.dmg` from the [latest release](https://github.com/rbichage/srcDeck/releases/latest), open it, and drag ScrDeck into Applications.
+2. Open the `.dmg` and drag ScrDeck into Applications.
 3. Open ScrDeck. Apple hasn't notarized it, so macOS blocks it the first time. To allow it, open System Settings, then Privacy & Security, and click Open Anyway.
-4. Turn on [USB debugging](https://developer.android.com/studio/debug/dev-options) on your phone and plug it in.
 
-ScrDeck also needs adb. If you have Android Studio you already have it, and ScrDeck uses that copy. If not, run `brew install --cask android-platform-tools`.
+**Windows**
 
-On other systems, install scrcpy with [its own guide](https://github.com/Genymobile/scrcpy#get-the-app) and build ScrDeck yourself.
+1. Install scrcpy: `winget install --exact Genymobile.scrcpy`
+2. Run the `.exe`. It isn't signed, so Windows may warn you. To go on, click More info, then Run anyway.
+
+**Linux**
+
+1. Install scrcpy with [its own guide](https://github.com/Genymobile/scrcpy/blob/master/doc/linux.md).
+2. Run `sh ScrDeck-*-linux-x64.sh`. It installs ScrDeck for you only, without root. To remove it, run the same command with `--uninstall`.
+
+Then turn on [USB debugging](https://developer.android.com/studio/debug/dev-options) on your phone and plug it in.
+
+ScrDeck also needs adb. If you have Android Studio you already have it, and ScrDeck uses that copy. If not, install Google's [platform tools](https://developer.android.com/tools/releases/platform-tools). On a Mac that's `brew install --cask android-platform-tools`.
 
 ## Build and run
 
@@ -43,15 +54,16 @@ You need a JDK, version 17 or newer.
 | Task | Command |
 | --- | --- |
 | Build an app with its own Java, for the system you're on | `./gradlew packageApp` (in `build/app`) |
+| Build an installer: `.dmg`, `.exe` or `.sh`, for the system you're on | `./gradlew packageInstaller` (in `build/installer`) |
 | Build a jar | `./gradlew jar` (in `build/libs`) |
 | Run the jar | `java -jar build/libs/scrdeck.jar` |
 | Run the tests | `./gradlew test` |
 
-To publish a release, set `version` in `build.gradle.kts`, then push a matching tag such as `v1.2.0`. GitHub builds the Mac app and attaches it.
+To publish a release, set `version` in `build.gradle.kts`, then push a matching tag such as `v1.2.0`. GitHub builds the three installers and attaches them.
 
 ## Where it works
 
-ScrDeck is written for macOS, Windows and Linux, but so far it has only been used with a real phone on macOS. On Linux it has been run with a simulated phone, and on Windows it hasn't been run at all.
+ScrDeck is written for macOS, Windows and Linux, but so far it has only been used with a real phone on macOS. On Linux it has been run with a simulated phone, and on Windows it has only been installed and opened, by the automatic build.
 
 - Recordings have no sound.
 - On Windows, recordings are saved as `.mkv` because scrcpy can't be stopped cleanly there.

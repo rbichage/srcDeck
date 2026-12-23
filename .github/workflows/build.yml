@@ -1,0 +1,76 @@
+# Tests ScrDeck and builds an installer for each system. When a version tag such as v1.2.0 is pushed, it also publishes them as a release.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: 21
+      - name: Check that the tag matches the version in build.gradle.kts
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' build.gradle.kts)
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "The tag is $GITHUB_REF_NAME but the version is $version"; exit 1; }
+      - run: ./gradlew test packageInstaller
+      - name: Check the Mac signature
+        if: runner.os == 'macOS'
+        run: codesign --verify --deep --strict build/app/ScrDeck.app
+      - name: Install and open it on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $installer = (Get-ChildItem build/installer/*.exe).FullName
+          $setup = Start-Process $installer -ArgumentList '/quiet' -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw "The installer ended with $($setup.ExitCode)" }
+          $app = "$env:LOCALAPPDATA\ScrDeck\ScrDeck.exe"
+          Start-Process $app
+          Start-Sleep 15
+          $titles = (Get-Process ScrDeck).MainWindowTitle
+          if ($titles -notcontains 'ScrDeck') { throw "The ScrDeck window didn't open" }
+          Stop-Process -Name ScrDeck
+      - name: Install and open it on Linux
+        if: runner.os == 'Linux'
+        run: |
+          sh build/installer/*.sh
+          xvfb-run -a sh -c '"$HOME/.local/bin/scrdeck" & sleep 10; kill $!'
+          sh build/installer/*.sh --uninstall
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.os }}
+          path: build/installer/*
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: installers
+          merge-multiple: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" installers/* --verify-tag --title "ScrDeck ${GITHUB_REF_NAME#v}" --notes-file packaging/release-notes.md --generate-notes
