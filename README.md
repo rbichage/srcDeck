@@ -1,3 +1,5 @@
+<img src="packaging/ScrDeck.png" alt="" width="112">
+
 # ScrDeck
 
 A toolbar for [scrcpy](https://github.com/Genymobile/scrcpy), the Android screen mirroring tool. It sits on the side of the phone window, like the one on the Android emulator, and adds the buttons scrcpy doesn't have.
