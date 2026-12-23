@@ -83,3 +83,7 @@ Kotlin and Swing, with [FlatLaf](https://github.com/JFormDesigner/FlatLaf) for t
 | `Theme.kt`, `Controls.kt`, `Icons.kt` | Light and dark colours, and the drawn controls |
 | `Output.kt` | Reads what scrcpy prints, for messages about dropped files |
 | `Tools.kt` | Finds and runs scrcpy and adb |
+
+## License
+
+Copyright 2026 Reuben Bichage. ScrDeck is under the [Apache License 2.0](LICENSE), the same license as scrcpy.
