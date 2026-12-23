@@ -1,5 +1,6 @@
 package scrdeck
 
+import java.awt.Desktop
 import java.io.File
 import java.util.concurrent.TimeUnit
 
@@ -36,14 +37,15 @@ object Tools {
         return folders.map { File(it, fileName) }.firstOrNull { it.isFile && it.canExecute() }
     }
 
-    /** Android Studio already brings adb, so only suggest installing it when there is none. */
-    fun installHelp(adb: File?, scrcpy: File?): String = when {
+    /** The command that installs what's missing, if this system has a usual one. */
+    fun installHelp(adb: File?, scrcpy: File?): String? = when {
+        // Android Studio already brings adb, so don't suggest a second one.
         isMac -> listOfNotNull(
             "brew install scrcpy".takeIf { scrcpy == null },
             "brew install --cask android-platform-tools".takeIf { adb == null },
         ).joinToString("\n")
-        isWindows -> "winget install --exact Genymobile.scrcpy"
-        else -> "Install scrcpy and adb with your package manager"
+        isWindows && scrcpy == null -> "winget install --exact Genymobile.scrcpy"
+        else -> null
     }
 
     /** Runs a command and returns its raw output. Call it off the UI thread. */
@@ -73,4 +75,11 @@ object Tools {
         if (isWindows) process.destroy()
         else ProcessBuilder("kill", "-INT", process.pid().toString()).start().waitFor()
     }
+}
+
+/** Shows a file in Finder, or opens its folder where the system can't point at one file. */
+fun reveal(file: File) {
+    val desktop = Desktop.getDesktop()
+    if (desktop.isSupported(Desktop.Action.BROWSE_FILE_DIR)) desktop.browseFileDirectory(file)
+    else desktop.open(file.parentFile)
 }

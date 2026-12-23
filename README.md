@@ -48,5 +48,7 @@ Kotlin and Swing, with [FlatLaf](https://github.com/JFormDesigner/FlatLaf) for t
 | `Deck.kt` | Runs scrcpy and adb, and holds the app's state |
 | `Toolbar.kt` | The toolbar and its messages |
 | `PhoneWindow.kt` | Finds the scrcpy window on each system |
-| `Launcher.kt`, `Dialogs.kt` | Phone picker, screenshot preview and settings |
+| `Home.kt` | The start window: phones and settings |
+| `Preview.kt` | The screenshot preview |
+| `Theme.kt`, `Controls.kt`, `Icons.kt` | Light and dark colours, and the drawn controls |
 | `Tools.kt` | Finds and runs scrcpy and adb |

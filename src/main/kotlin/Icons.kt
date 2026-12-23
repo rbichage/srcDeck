@@ -31,6 +31,9 @@ enum class DeckIcon(private val draw: Graphics2D.() -> Unit) : Icon {
     BACK({ path(14.0 to 4.0, 5.0 to 10.0, 14.0 to 16.0) }),
     HOME({ draw(circle(10.0, 10.0, 6.0)) }),
     RECENTS({ draw(RoundRectangle2D.Double(4.5, 4.5, 11.0, 11.0, 2.0, 2.0)) }),
+    PLAY({ fill(Path2D.Double().apply { moveTo(6.0, 4.0); lineTo(16.0, 10.0); lineTo(6.0, 16.0); closePath() }) }),
+    STOP_SQUARE({ fill(RoundRectangle2D.Double(5.0, 5.0, 10.0, 10.0, 3.0, 3.0)) }),
+    FOLDER({ path(2.5 to 4.5, 7.5 to 4.5, 9.5 to 6.5, 17.5 to 6.5, 17.5 to 16.0, 2.5 to 16.0) }),
     SETTINGS({
         val gear = Path2D.Double()
         for (i in 0 until 32) {

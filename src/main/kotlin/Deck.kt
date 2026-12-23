@@ -23,6 +23,8 @@ class Deck(private val prefs: Preferences) {
     var onPreview: (Screenshot) -> Unit = {}
     var onMessage: (Message) -> Unit = {}
 
+    /** False until the first look for scrcpy, adb and phones is done. */
+    var checked = false; private set
     var adb: File? = null; private set
     var scrcpy: File? = null; private set
     var phones: List<Phone> = emptyList(); private set
@@ -56,7 +58,8 @@ class Deck(private val prefs: Preferences) {
         val result = runCatching { adb?.let { Phone.parse(String(Tools.run(it, "devices", "-l"))) } ?: emptyList() }
         SwingUtilities.invokeLater {
             val found = result.getOrElse { phones }
-            if (adb == this.adb && scrcpy == this.scrcpy && found == phones) return@invokeLater
+            if (checked && adb == this.adb && scrcpy == this.scrcpy && found == phones) return@invokeLater
+            checked = true
             this.adb = adb
             this.scrcpy = scrcpy
             phones = found
@@ -109,6 +112,8 @@ class Deck(private val prefs: Preferences) {
             if (phone != null) selected = phone.serial
             return startMirror()
         }
+        // The toolbar with the stop button is gone, so finish any recording too.
+        recorder?.let { process -> worker.execute { Tools.interrupt(process) } }
         if (exitCode == 0 || (isWindows && exitCode == 1)) onChange() else report(lastLogLine("mirror"), isError = true)
     }
 

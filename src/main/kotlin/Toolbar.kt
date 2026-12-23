@@ -1,7 +1,6 @@
 package scrdeck
 
 import java.awt.Color
-import java.awt.Desktop
 import java.awt.Dimension
 import java.awt.Graphics
 import java.awt.Graphics2D
@@ -25,7 +24,7 @@ private val iconColor = Color(0xDFE1E5)
 private val recordColor = Color(0xFF6B68)
 
 /** The icon toolbar that stays attached to the side of the phone window, like the Android emulator's. */
-class Toolbar(private val deck: Deck) : JWindow() {
+class Toolbar(private val deck: Deck, openSettings: () -> Unit) : JWindow() {
     private val screenshot = button(DeckIcon.SCREENSHOT, "Screenshot") { deck.takeScreenshot() }
     private val record = button(DeckIcon.RECORD, "Record") { deck.toggleRecording() }
     private val toast = Toast()
@@ -57,7 +56,7 @@ class Toolbar(private val deck: Deck) : JWindow() {
             add(key(DeckIcon.HOME, "Home", AndroidKey.HOME))
             add(key(DeckIcon.RECENTS, "Recent apps", AndroidKey.RECENTS))
             add(divider())
-            add(button(DeckIcon.SETTINGS, "Settings") { SettingsDialog(deck).isVisible = true })
+            add(button(DeckIcon.SETTINGS, "Settings") { openSettings() })
         }
         makeTranslucent(this)
         allowDragging()
@@ -84,9 +83,7 @@ class Toolbar(private val deck: Deck) : JWindow() {
         }
     }
 
-    fun show(message: Message) {
-        if (isVisible) toast.show(message, this)
-    }
+    fun show(message: Message) = toast.show(message, this)
 
     /** A spot for another window, on the side of the toolbar that faces away from the phone. */
     fun spotFor(size: Dimension): Point {
@@ -242,12 +239,6 @@ private class Toast : JWindow() {
     fun placeBeside(toolbar: Toolbar) {
         location = toolbar.spotFor(size)
     }
-
-    private fun reveal(file: java.io.File) {
-        val desktop = Desktop.getDesktop()
-        if (desktop.isSupported(Desktop.Action.BROWSE_FILE_DIR)) desktop.browseFileDirectory(file)
-        else desktop.open(file.parentFile)
-    }
 }
 
 private class RoundedPanel : JPanel() {
@@ -267,4 +258,5 @@ private fun makeTranslucent(window: JWindow) {
         device.isWindowTranslucencySupported(WindowTranslucency.PERPIXEL_TRANSLUCENT) && isTranslucencyCapable
     }
     window.background = if (supported) Color(0, 0, 0, 0) else panelColor
+    if (!supported) window.rootPane.background = panelColor
 }

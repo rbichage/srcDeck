@@ -1,27 +1,26 @@
 package scrdeck
 
-import com.formdev.flatlaf.FlatDarkLaf
 import java.util.prefs.Preferences
 import javax.swing.SwingUtilities
-import javax.swing.UIManager
 
 fun main() {
-    if (isMac) System.setProperty("apple.awt.application.name", "ScrDeck")
+    if (isMac) {
+        System.setProperty("apple.awt.application.name", "ScrDeck")
+        System.setProperty("apple.awt.application.appearance", "system")
+    }
+    val theme = Theme.ofSystem()
     SwingUtilities.invokeLater {
-        UIManager.put("Button.arc", 10)
-        UIManager.put("Component.arc", 10)
-        FlatDarkLaf.setup()
+        theme.apply()
         val deck = Deck(Preferences.userRoot().node("scrdeck"))
-        val launcher = Launcher(deck)
-        val toolbar = Toolbar(deck)
+        val home = Home(deck, theme)
+        val toolbar = Toolbar(deck, home::open)
         deck.onChange = {
-            launcher.refresh()
+            home.refresh()
             toolbar.refresh()
         }
-        deck.onMessage = toolbar::show
+        deck.onMessage = { if (toolbar.isVisible) toolbar.show(it) else home.show(it) }
         deck.onPreview = { PreviewWindow(deck, it, toolbar::spotFor).isVisible = true }
-        launcher.refresh()
-        launcher.isVisible = true
+        home.isVisible = true
         deck.start()
     }
 }

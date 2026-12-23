@@ -6,11 +6,7 @@ import java.time.format.DateTimeFormatter
 data class Phone(val serial: String, val state: String, val model: String) {
     val isReady get() = state == "device"
 
-    override fun toString() = when (state) {
-        "device" -> model
-        "unauthorized" -> "$model (accept the prompt on the phone)"
-        else -> "$model ($state)"
-    }
+    val connection get() = if (':' in serial || "._adb-tls" in serial) "Wi-Fi" else "USB"
 
     companion object {
         /** Parses the output of `adb devices -l`. */
