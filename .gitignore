@@ -1,0 +1,7 @@
+.gradle/
+build/
+.kotlin/
+.DS_Store
+.idea/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
