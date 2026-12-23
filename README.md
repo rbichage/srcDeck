@@ -4,10 +4,16 @@
 
 A toolbar for [scrcpy](https://github.com/Genymobile/scrcpy), the Android screen mirroring tool. It sits on the side of the phone window, like the one on the Android emulator, and adds the buttons scrcpy doesn't have.
 
+<img src="docs/mirroring.png" alt="A Pixel 7 Pro mirrored on a Mac with the ScrDeck toolbar docked to its right, and the ScrDeck window in front" width="640">
+
 - **Screenshot:** full resolution, straight from the phone. Preview it, then copy or save it, or set it to do either right away.
 - **Record:** start and stop without interrupting the mirror.
 - **Phone buttons:** power, volume, back, home and recents.
 - **Settings:** save folder, resolution, bitrate, audio, always on top, and phone screen off.
+
+The start window lists your phones, with the settings under them. It follows your system's light or dark mode.
+
+<img src="docs/start-window.png" alt="The ScrDeck start window with a Pixel 7 Pro connected by USB and the settings below it" width="400">
 
 ## Built on scrcpy
 
